@@ -1006,6 +1006,7 @@ if __name__ == "__main__":
     number_of_cpus = int(os.environ.get("SLURM_CPUS_PER_TASK", 48))
     print("kappa factor:", kappa_conversion_factor, "particle file:", particle_file,
           "days:", simulation_days, flush=True)
+    failed_particles = []
     with ProcessPoolExecutor(max_workers=number_of_cpus, mp_context=mp.get_context("spawn"),
                              max_tasks_per_child=1) as executor:
         runs = {executor.submit(run_abm_simulation, index, index, path_output, simulation_days=simulation_days): index
@@ -1014,4 +1015,7 @@ if __name__ == "__main__":
             try:
                 run.result()
             except Exception as error:
+                failed_particles.append(runs[run])
                 print(f"Run {runs[run]} didn't work because: {error!r}", flush=True)
+    print(f"Finished {path_output}: {number_of_particles - len(failed_particles)} of {number_of_particles} runs ok, "
+          f"failed: {sorted(failed_particles)}", flush=True)
