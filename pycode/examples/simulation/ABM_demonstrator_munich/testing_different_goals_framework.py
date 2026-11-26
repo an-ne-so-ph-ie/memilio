@@ -186,7 +186,7 @@ def compute_objectives(infection_paths, compartments, presence, daily_contacts, 
     newly_infected = (infection_hour > start_hour) & (infection_hour < end_hour)
     simulated_hours = compartments["t"].to_numpy()[-1]
     death_hour = simulated_hours - hours_dead                    # D = Stunden im Zustand D bis Simulationsende
-    newly_dead = (hours_dead > 0) & (death_hour > start_hour) & (death_hour <= end_hour)
+    newly_dead = (hours_dead > 0) & newly_infected & (death_hour <= end_hour)
     new_infections = np.bincount(age_group_of_agent[newly_infected], minlength=number_of_age_groups)
     new_deaths = np.bincount(age_group_of_agent[newly_dead], minlength=number_of_age_groups)
 
