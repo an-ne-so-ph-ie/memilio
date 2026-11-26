@@ -1,11 +1,11 @@
 #!/bin/bash
 
-#SBATCH -J "ABM_baseline_contacts_25_kappa_19102026"
+#SBATCH -J "ABM_baseline_contacts_kappa_scan_pf_eig"
 #SBATCH -o log_ABM_baseline_contacts_kappa_100_%j.out 
 #SBATCH -p cn
 #SBATCH -N 1
 #SBATCH --mem 400G
-#SBATCH -c 25
+#SBATCH -c 34
 #SBATCH --ntasks=1
 
 export OMP_NUM_THREADS=1
@@ -13,8 +13,11 @@ export OMP_DYNAMIC=FALSE
 export MKL_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
+export PYTHONUNBUFFERED=1
+export SIMULATION_DAYS=63
+export NUMBER_OF_PARTICLES=100
 
-for factor in 1; do
+for factor in 2.2; do 
     KAPPA_FACTOR=$factor NUMBER_OF_PARTICLES=100 python abm_demonstrator_munich.py
 done
 
