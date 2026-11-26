@@ -24,6 +24,7 @@ import multiprocessing as mp
 import os
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
+import glob
  
 import numpy as np
 import pandas as pd
@@ -123,14 +124,21 @@ def load_generation_0(available_cpus):
 class ChangeDayRepair(Repair):
     """ check first and second period """
     def _do(self, problem, population, **kwargs):
+        number_swapped = 0
+        number_gap_fixed = 0
         for strategy in population:
-            first_day, second_day = sorted((strategy["change_day_1"], strategy["change_day_2"]))
+            first_day, second_day = strategy["change_day_1"], strategy["change_day_2"]
+            if first_day > second_day:
+                number_swapped += 1
+                first_day, second_day = second_day, first_day
             if second_day - first_day < tdgf.minimum_period_days:
+                number_gap_fixed += 1
                 second_day = min(first_day + tdgf.minimum_period_days, tdgf.latest_change_day)
                 first_day = second_day - tdgf.minimum_period_days
             strategy["change_day_1"], strategy["change_day_2"] = first_day, second_day
+        print(f"[REPAIR] generation {problem.generation}: {len(population)} strategies, "
+                f"{number_swapped} swapped, {number_gap_fixed} gap fixed", flush=True)
         return population
- 
  
 class AbmProblem(Problem):
     def __init__(self, cached_means):
@@ -219,6 +227,13 @@ def start_from_generation_0():
     os.makedirs(output_folder, exist_ok=True)
     available_cpus = int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count() or 1))
     strategies, per_seed_generation_0 = load_generation_0(available_cpus)
+    settings_files = sorted(glob.glob(os.path.join(generation_0_folder, "run_settings*.json")))
+    with open(settings_files[0]) as file:
+        generation_0_settings = json.load(file)
+    if generation_0_settings["kappa_factor"] != tdgf.abm_demonstrator_munich.kappa_conversion_factor:
+        raise RuntimeError("kappa of generation 0 differs from KAPPA_FACTOR")
+    if sorted(per_seed_generation_0["seed_index"].unique()) != sorted(tdgf.selected_seed_indices()):
+        raise RuntimeError("particles of generation 0 differ from SELECTED_PARTICLES")
     per_seed_generation_0.to_csv(os.path.join(output_folder, "per_seed.csv"), index=False)
     means = per_seed_generation_0.groupby("strategy")[tdgf.objective_candidates].mean()
     cached_means = {strategy_key(strategy): means.loc[strategy_index] for strategy_index, strategy in enumerate(strategies)}
@@ -242,7 +257,7 @@ def continue_from_saved_generation(generation):
     if unfinished.any():
         print(f"Removing {unfinished.sum()} rows of unfinished generations from per_seed.csv", flush=True)
         per_seed[~unfinished].to_csv(log_file, index=False)
-    simulated_here = per_seed.loc[~unfinished & (per_seed["generation"] > 0), "number_to_save"]
+    simulated_here = per_seed.loc[~unfinished, "number_to_save"]
     last_number_to_save = int(simulated_here.max()) if len(simulated_here) else 0
     print(f"Continue from generation {generation} ({len(strategies)} strategies).", flush=True)
     return strategies, cached_means, generation, last_number_to_save
