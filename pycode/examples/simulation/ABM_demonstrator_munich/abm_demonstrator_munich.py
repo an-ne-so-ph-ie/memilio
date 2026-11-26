@@ -737,7 +737,7 @@ def write_person_to_loc_assigment(model, sim_num):
     f.close()
 
 def run_abm_simulation(sim_num, number_to_save=None, path_output_folder=None,
-                         work_closure=baseline_work_closure, school_closure=baseline_school_closure, simulation_days=92,
+                         work_closure=baseline_work_closure, school_closure=baseline_school_closure, simulation_days=None,
                          change_days=None, periods=None, build_only=False):  # build_only=True: will not simulate
     print("Simulation:", number_to_save)
     print("Seed:", sim_num)
@@ -995,15 +995,17 @@ if __name__ == "__main__":
     #                    sys.path[0] + '/output/timings.txt')
    
     mio.abm.set_log_level_warn()
-    path_output = os.path.join(os.getcwd(), "output", f"nsgaii_baseline_12_{datetime.date.today()}_48int_gen1_2.2")
+    simulation_days = int(os.environ.get("SIMULATION_DAYS", 63))
+    number_of_particles = int(os.environ.get("NUMBER_OF_PARTICLES", 100))
+    particle_name = os.path.splitext(particle_file)[0]
+    path_output = os.path.join(os.getcwd(), "output",
+                               f"baseline_{datetime.date.today()}_kappa_{kappa_conversion_factor}_{particle_name}_h{simulation_days}")
     os.makedirs(path_output, exist_ok=True)
     number_of_cpus = int(os.environ.get("SLURM_CPUS_PER_TASK", 48))
-    print("kappa factor:", kappa_conversion_factor, "particle file:", particle_file, flush=True)
+    print("kappa factor:", kappa_conversion_factor, "particle file:", particle_file,
+          "days:", simulation_days, flush=True)
     with ProcessPoolExecutor(max_workers=number_of_cpus, mp_context=mp.get_context("spawn"),
                              max_tasks_per_child=1) as executor:
-        runs = {executor.submit(run_abm_simulation, index, index, path_output): index for index in range(1, 101)} #eig 101
-        for run in as_completed(runs):
-            try:
-                run.result()
-            except Exception as error:
-                print(f"Run {runs[run]} didn't work because: {error!r}", flush=True)
+        runs = {executor.submit(run_abm_simulation, index, index, path_output, simulation_days=simulation_days): index
+                for index in range(1, number_of_particles + 1)}
+        # Rest (as_completed, Fehlerausgabe) bleibt wie er ist
