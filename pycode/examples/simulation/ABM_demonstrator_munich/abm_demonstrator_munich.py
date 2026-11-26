@@ -739,6 +739,8 @@ def write_person_to_loc_assigment(model, sim_num):
 def run_abm_simulation(sim_num, number_to_save=None, path_output_folder=None,
                          work_closure=baseline_work_closure, school_closure=baseline_school_closure, simulation_days=None,
                          change_days=None, periods=None, build_only=False):  # build_only=True: will not simulate
+    if simulation_days is None:
+        raise ValueError("simulation_days must be given")
     print("Simulation:", number_to_save)
     print("Seed:", sim_num)
     if number_to_save is None:
@@ -1008,4 +1010,8 @@ if __name__ == "__main__":
                              max_tasks_per_child=1) as executor:
         runs = {executor.submit(run_abm_simulation, index, index, path_output, simulation_days=simulation_days): index
                 for index in range(1, number_of_particles + 1)}
-        # Rest (as_completed, Fehlerausgabe) bleibt wie er ist
+        for run in as_completed(runs):
+            try:
+                run.result()
+            except Exception as error:
+                print(f"Run {runs[run]} didn't work because: {error!r}", flush=True)
