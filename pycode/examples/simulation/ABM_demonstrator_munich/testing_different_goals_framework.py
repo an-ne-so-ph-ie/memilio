@@ -49,7 +49,7 @@ minimum_period_days = 7
 
 simulation_start_date = datetime.date(2020, 3, 2)
 #TODO need to check numbers again
-free_test_capacity_per_week = {12: 490, 13: 1130, 14: 1270, 15: 1541, 16: 1648, 17: 1666, 18: 1867, 19: 1818, 20: 1754}
+#free_test_capacity_per_week = {12: 490, 13: 1130, 14: 1270, 15: 1541, 16: 1648, 17: 1666, 18: 1867, 19: 1818, 20: 1754}
 
 # interventions 
 test_types = ["none", "pcr"] #"antigen"
@@ -88,15 +88,15 @@ def selected_seed_indices():
     selection_file = os.environ.get("SELECTED_PARTICLES", "selected_particles.csv")
     return pd.read_csv(os.path.join(input_directory, selection_file))["particle"].astype(int).tolist()
 
- 
+
 
 def to_python_value(value):
     return value.item() if hasattr(value, "item") else value
 
-def test_capacity_of_day(day):
-    """ getfree PCR capacity of the calendar week the simulation day belongs to (rki)"""
-    calendar_week = (simulation_start_date + datetime.timedelta(days=int(day))).isocalendar()[1]
-    return free_test_capacity_per_week[calendar_week]
+# def test_capacity_of_day(day):
+#     """ getfree PCR capacity of the calendar week the simulation day belongs to (rki)"""
+#     calendar_week = (simulation_start_date + datetime.timedelta(days=int(day))).isocalendar()[1]
+#     return free_test_capacity_per_week[calendar_week]
 
 
 def test_values(tests_hourly):
