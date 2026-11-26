@@ -46,7 +46,7 @@ constraints = {}                         # TODO AS
 population_size = 48
 #constraints = {"test_capacity_ratio": 1.0}    # an keinem Tag mehr Tests als freie Kapa
 new_generations = int(os.environ.get("NEW_GENERATIONS", 5))
-number_of_generations = 1                # 1 = only the start population (generation 0)
+#number_of_generations = 1                # 1 = only the start population (generation 0)
 pymoo_seed = 1
 generation_0_folder = os.environ["GENERATION_0_FOLDER"]          # Screening, 77 Tage simuliert
 output_folder = os.environ["OUTPUT_FOLDER"]
