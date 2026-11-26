@@ -12,7 +12,7 @@ import pandas as pd
 
 location_type_names = ["Home", "School", "Work", "SocialEvent", "BasicsShop", "Hospital", "ICU",
                        "Car", "PublicTransport", "TransportWithoutContact", "Cemetery"]
-age_group_names = ["Age0to4", "Age5to14", "Age15to34", "Age35to59", "Age60to79", "Age80plus"]
+age_group_names = ["Age0to4", "Age5to15", "Age16to34", "Age35to59", "Age60to79", "Age80plus"]
 location_types_with_contacts = ["Home", "School", "Work", "SocialEvent", "BasicsShop"]
 
 
@@ -46,6 +46,10 @@ if __name__ == "__main__":
 
     hours_table = pd.DataFrame(hours_mean, index=location_type_names, columns=age_group_names)
     hours_std_table = pd.DataFrame(hours_std, index=location_type_names, columns=age_group_names)
+
+    hours_table.to_csv(output_file.replace(".csv", "_hours.csv"))
+    print(hours_table.round(2))
+    print("sum over all location types (should be 24):", hours_table.sum(axis=0).round(3).to_dict())
     
     contact_scaling = compute_contact_scaling(hours_mean, minimum_hours)
     contact_scaling_table = pd.DataFrame(contact_scaling, index=location_type_names, columns=age_group_names)
