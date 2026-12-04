@@ -805,16 +805,17 @@ def run_abm_simulation(sim_num, number_to_save=None, path_output_folder=None,
     #sim.model.add_school_damping(t0 + abm.days(14), school_closure)
     #sim.model.add_socialEvent_damping(t0 + abm.days(19), 0.51)
     #sim.model.add_BasicShop_damping(t0 + abm.days(19), 0.13 ) 
-    first_change_day = change_days[0] if change_days is not None else simulation_days
-    if first_change_day > baseline_day:
-        sim.model.add_work_damping(t0 + abm.days(baseline_day), work_closure)
-        sim.model.add_socialEvent_damping(t0 + abm.days(baseline_day), baseline_social_events)
-    if first_change_day > baseline_school_day:
-        sim.model.add_school_damping(t0 + abm.days(baseline_school_day), school_closure)
-    sim.model.add_BasicShop_damping(t0 + abm.days(baseline_day), baseline_shopping)
 
-    if periods is not None:
-        add_interventions(sim.model, t0, change_days, periods, simulation_days)
+    # first_change_day = change_days[0] if change_days is not None else simulation_days
+    # if first_change_day > baseline_day:
+    #     sim.model.add_work_damping(t0 + abm.days(baseline_day), work_closure)
+    #     sim.model.add_socialEvent_damping(t0 + abm.days(baseline_day), baseline_social_events)
+    # if first_change_day > baseline_school_day:
+    #     sim.model.add_school_damping(t0 + abm.days(baseline_school_day), school_closure)
+    # sim.model.add_BasicShop_damping(t0 + abm.days(baseline_day), baseline_shopping)
+
+    # if periods is not None:
+    #     add_interventions(sim.model, t0, change_days, periods, simulation_days)
    
 
     # sim.model.add_location_closure(abm.TimePoint(
