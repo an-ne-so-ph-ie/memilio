@@ -54,12 +54,11 @@ age_group_80_plus = AgeGroup(5)
 #kappa_conversion_factor = 1.0
 
 contact_files = {
-    abm.LocationType.Home: ("baseline_home.txt", 1.0),
-    abm.LocationType.School: ("baseline_school_pf_eig.txt", 1.0),
-    abm.LocationType.Work: ("baseline_work.txt", 1.0),
-    # Aufteilung der Other-Matrix im Verhältnis 1.5 : 1 nach Kerkmann et al., normiert auf Anteile, die sich zu 1 addieren (0.6 / 0.4)
-    abm.LocationType.SocialEvent: ("baseline_other.txt", 0.6),
-    abm.LocationType.BasicsShop: ("baseline_other.txt", 0.4),
+    abm.LocationType.Home: ("baseline_home.txt", 1.6),
+    abm.LocationType.School: ("baseline_school_pf_aver.txt", 12.0),
+    abm.LocationType.Work: ("baseline_work.txt", 8.0),
+    abm.LocationType.SocialEvent: ("baseline_other.txt", 1.2 * 8.0),
+    abm.LocationType.BasicsShop: ("baseline_other.txt", 0.8 * 12.0),
 }
 
 test_types = {"antigen": (abm.TestType.Antigen, 0.71, 0.996, 30, 1), "pcr": (abm.TestType.PCR, 0.9, 0.995, 2880, 2)}
@@ -78,15 +77,22 @@ baseline_social_events = 0.51
 baseline_shopping = 0.13
 
 def set_contact_rates(model, contact_path, scaling_file):
-    scaling_table = pd.read_csv(scaling_file, index_col=0)
-    scaled_matrices = {}
-    for location_type, (file_name, share) in contact_files.items():
-        matrix = share * np.loadtxt(os.path.join(contact_path, file_name))
-        row_scaling = scaling_table.loc[location_type.name].to_numpy(dtype=float)
-        scaled_matrices[location_type] = row_scaling[:, np.newaxis] * matrix
+    matrices = {}
+    for location_type, (file_name, factor) in contact_files.items():
+        matrix = np.loadtxt(os.path.join(contact_path, file_name))
+        matrices[location_type] = factor * matrix
     for location in model.locations:
-        if location.type in scaled_matrices:
-            location.infection_parameters.ContactRates.baseline = scaled_matrices[location.type]
+        if location.type in matrices:
+            location.infection_parameters.ContactRates.baseline = matrices[location.type]
+    # scaling_table = pd.read_csv(scaling_file, index_col=0)
+    # scaled_matrices = {}
+    # for location_type, (file_name, share) in contact_files.items():
+    #     matrix = share * np.loadtxt(os.path.join(contact_path, file_name))
+    #     row_scaling = scaling_table.loc[location_type.name].to_numpy(dtype=float)
+    #     scaled_matrices[location_type] = row_scaling[:, np.newaxis] * matrix
+    # for location in model.locations:
+    #     if location.type in scaled_matrices:
+    #         location.infection_parameters.ContactRates.baseline = scaled_matrices[location.type]
 
 def add_interventions(model, start_time, change_days, periods, simulation_days):
     period_days = [(change_days[0], change_days[1]), (change_days[1], simulation_days)]
@@ -1002,7 +1008,7 @@ if __name__ == "__main__":
     number_of_particles = int(os.environ.get("NUMBER_OF_PARTICLES", 100))
     particle_name = os.path.splitext(particle_file)[0]
     path_output = os.path.join(os.getcwd(), "output",
-                               f"baseline_{datetime.date.today()}_kappa_{kappa_conversion_factor}_{particle_name}_h{simulation_days}")
+                               f"baseline_{datetime.date.today()}_kappa_{kappa_conversion_factor}_{particle_name}_h{simulation_days}_no_closures_baseline")
     os.makedirs(path_output, exist_ok=True)
     number_of_cpus = int(os.environ.get("SLURM_CPUS_PER_TASK", 48))
     print("kappa factor:", kappa_conversion_factor, "particle file:", particle_file,
