@@ -18,7 +18,7 @@ export SIMULATION_DAYS=63
 export NUMBER_OF_PARTICLES=100
 
 # kappa 2.2: output/baseline_2026-11-17_kappa_2.2_pop8_sel_particles_h63
-for factor in 1.0 2.0 2.1 2.2 2.3 2.4; do
+for factor in 1.0 1.9 2.0 2.1 2.2; do
     echo "start kappa factor $factor: $(date)"
     KAPPA_FACTOR=$factor python abm_demonstrator_munich.py
     echo "finished kappa factor $factor: $(date)"
