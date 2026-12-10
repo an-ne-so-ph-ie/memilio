@@ -29,7 +29,7 @@ import glob
 import numpy as np
 import pandas as pd
 from pymoo.algorithms.moo.nsga2 import binary_tournament
-from pymoo.core.mixed import MixedVariableDuplicateElimination, MixedVariableGA, MixedVariableMating
+from pymoo.core.mixed import MixedVariableDuplicateElimination, MixedVariableGA, MixedVariableMating, MixedVariableSampling
 from pymoo.core.problem import Problem
 from pymoo.core.repair import Repair
 from pymoo.core.variable import Choice, Integer, Real
@@ -39,6 +39,7 @@ from pymoo.optimize import minimize
 from pymoo.util.display.multi import MultiObjectiveOutput
 from pymoo.termination.max_gen import MaximumGenerationTermination
 from pymoo.core.population import Population
+
  
 import testing_different_goals_framework as tdgf
  
@@ -270,7 +271,12 @@ def build_algorithm(strategies, cached_means, generation, last_number_to_save):
     problem.generation = generation                       # die eingelesene Population wird als diese Generation gezählt
     problem.number_to_save_counter = last_number_to_save  # keine Dateien überschreiben
     repair = ChangeDayRepair()
-    algorithm = MixedVariableGA(pop_size=population_size, sampling=Population.new(X=np.array(strategies, dtype=object)),
+    repair = ChangeDayRepair()
+    if strategies is None:
+        sampling = MixedVariableSampling() # bei neustart
+    else:
+        sampling = Population.new(X=np.array(strategies, dtype=object))
+    algorithm = MixedVariableGA(pop_size=population_size, sampling=sampling,
                                 survival=RankAndCrowding(), repair=repair,
                                 mating=MixedVariableMating(selection=TournamentSelection(func_comp=binary_tournament),
                                                            repair=repair,
