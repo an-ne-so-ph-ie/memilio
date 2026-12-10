@@ -14,8 +14,7 @@ export PYTHONUNBUFFERED=1
 export KAPPA_FACTOR=2.3
 export PARTICLE_FILE=pop8_sel_particles.csv
 export SELECTED_PARTICLES=selected_particles_kappa_2.3.csv
-export GENERATION_0_FOLDER=/storage/users/anne_sophie/nsgaii_fI_fSA_k2.3_h63_cd14-49
-export OUTPUT_FOLDER=/storage/users/anne_sophie/nsgaii_fI_fSA_h63
+export OUTPUT_FOLDER=/storage/users/anne_sophie/nsgaii_fI_fSA_k2.3_h63_cd14-49
 export NEW_GENERATIONS=0
 
 echo "CPUs: $SLURM_CPUS_PER_TASK"
