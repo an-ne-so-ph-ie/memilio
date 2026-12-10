@@ -50,7 +50,7 @@ population_size = 48
 new_generations = int(os.environ.get("NEW_GENERATIONS", 5))
 #number_of_generations = 1                # 1 = only the start population (generation 0)
 pymoo_seed = 1
-generation_0_folder = os.environ["GENERATION_0_FOLDER"]          # Screening, 77 Tage simuliert
+generation_0_folder = os.environ.get["GENERATION_0_FOLDER"]          # Screening, 77 Tage simuliert
 output_folder = os.environ["OUTPUT_FOLDER"]
 
  
