@@ -99,6 +99,8 @@ def add_interventions(model, start_time, change_days, periods, simulation_days):
     for (start_day, end_day), period in zip(period_days, periods):
         period_start = start_time + abm.days(int(start_day))
         period_end = start_time + abm.days(int(end_day))
+        print(f"[INTERVENTION] days {start_day}-{end_day}: home_office {period['home_office']:.3f}, "
+              f"school {period['school_closure']:.3f}, social_events {period['social_events']:.3f}", flush=True)
         model.add_work_damping(period_start, period["home_office"])
         model.add_school_damping(period_start, period["school_closure"])
         model.add_socialEvent_damping(period_start, period["social_events"])
@@ -821,12 +823,8 @@ def run_abm_simulation(sim_num, number_to_save=None, path_output_folder=None,
     #     sim.model.add_school_damping(t0 + abm.days(baseline_school_day), school_closure)
     # sim.model.add_BasicShop_damping(t0 + abm.days(baseline_day), baseline_shopping)
 
-    # if periods is not None:
-    #     add_interventions(sim.model, t0, change_days, periods, simulation_days)
-
-    print(f"[INTERVENTION] days {start_day}-{end_day}: home_office {period['home_office']:.3f}, "
-              f"school {period['school_closure']:.3f}, social_events {period['social_events']:.3f}", flush=True)
-   
+    if periods is not None:
+        add_interventions(sim.model, t0, change_days, periods, simulation_days)
 
     # sim.model.add_location_closure(abm.TimePoint(
     #     abm.days(19).seconds), abm.LocationType.Work, 0.37, location_closure_scheme_random)
