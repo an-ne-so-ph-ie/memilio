@@ -39,11 +39,11 @@ output_directory = os.path.join(base_directory, "nsga2_results")
 
 simulation_days = 63#77 #70 #60  
 evaluation_end_day = 63              
-earliest_change_day = 19 #25  # erster lockdown             
+earliest_change_day = 14 #25  # erster lockdown             
 latest_change_day = 49
 reference_week_days = 7                
 #number_of_seeds = 15         
-maximum_home_office = 0.7   
+maximum_home_office = 0.4   
 #seed_selection_random_seed = 2020
 minimum_period_days = 7    
 

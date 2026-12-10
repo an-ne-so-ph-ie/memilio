@@ -804,6 +804,7 @@ def run_abm_simulation(sim_num, number_to_save=None, path_output_folder=None,
     # add dampings
     sim.model.add_infection_rate_damping(
         abm.TimePoint(abm.days(specs["damp_time"][sim_num]).seconds), specs["damp_lvl"][sim_num])
+    print(f"[DAMPING] infection rate from day {specs['damp_time'][sim_num]}, level {specs['damp_lvl'][sim_num]}", flush=True)
 
      # add closure for work, event, shop and school locations at day 5
     # baseline: wird dann ab dem ersten Änderungstag ersetzt
@@ -822,6 +823,9 @@ def run_abm_simulation(sim_num, number_to_save=None, path_output_folder=None,
 
     # if periods is not None:
     #     add_interventions(sim.model, t0, change_days, periods, simulation_days)
+
+    print(f"[INTERVENTION] days {start_day}-{end_day}: home_office {period['home_office']:.3f}, "
+              f"school {period['school_closure']:.3f}, social_events {period['social_events']:.3f}", flush=True)
    
 
     # sim.model.add_location_closure(abm.TimePoint(

@@ -225,6 +225,9 @@ def start_from_generation_0():
     if os.path.exists(os.path.join(output_folder, "per_seed.csv")):
         raise RuntimeError(f"per_seed.csv exists in {output_folder} but no saved population, choose another OUTPUT_FOLDER")
     os.makedirs(output_folder, exist_ok=True)
+    if generation_0_folder is None:
+        print("Generation 0 is sampled and simulated.", flush=True)
+        return None, {}, 0, 0
     available_cpus = int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count() or 1))
     strategies, per_seed_generation_0 = load_generation_0(available_cpus)
     settings_files = sorted(glob.glob(os.path.join(generation_0_folder, "run_settings*.json")))
@@ -305,7 +308,7 @@ if __name__ == "__main__":
     else:
         start_state = continue_from_saved_generation(saved_generation)
     algorithm, remaining_generations = build_algorithm(*start_state)
-    if remaining_generations <= 0:
+    if remaining_generations < 0:
         raise SystemExit(f"Budget of {new_generations} generations already reached, increase NEW_GENERATIONS.")
     write_run_settings(algorithm.problem)
  
