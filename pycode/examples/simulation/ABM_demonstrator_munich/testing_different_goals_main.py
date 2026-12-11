@@ -103,7 +103,9 @@ def pymoo_variables():
  
  
 def strategy_key(strategy):
-    return tuple(str(tdgf.to_python_value(strategy[name])) for name in tdgf.variable_names)
+    change_days, periods = tdgf.decode_strategy(strategy)
+    return tuple(str(day) for day in change_days) + tuple(
+        str(tdgf.to_python_value(period[name])) for period in periods for name in tdgf.interventions)
 
 def load_generation_0(available_cpus):
     # Strategien aus x_strategy.json, Ziele neu berechnen
@@ -214,6 +216,9 @@ def save_population(algorithm):
         means = problem.candidate_means[strategy_key(strategy)]
         rows.append({**{name: tdgf.to_python_value(strategy[name]) for name in tdgf.variable_names},
                      **means.to_dict(), "rank": int(rank)})
+        rows.append({**{name: tdgf.to_python_value(strategy[name]) for name in tdgf.variable_names},
+                     "change_day_2": tdgf.decode_strategy(strategy)[0][1],
+                     **means.to_dict(), "rank": int(rank)})
     pd.DataFrame(rows).to_csv(os.path.join(output_folder, f"population_generation_{generation}.csv"), index=False)
     return generation
 
@@ -270,7 +275,6 @@ def build_algorithm(strategies, cached_means, generation, last_number_to_save):
     problem = AbmProblem(cached_means)
     problem.generation = generation                       # die eingelesene Population wird als diese Generation gezählt
     problem.number_to_save_counter = last_number_to_save  # keine Dateien überschreiben
-    repair = ChangeDayRepair()
     repair = ChangeDayRepair()
     if strategies is None:
         sampling = MixedVariableSampling() # bei neustart
