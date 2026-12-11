@@ -78,9 +78,12 @@ for period_number in (1, 2):
     #decision_variables[f"school_test_{period_number}"] = ("choice", test_types)
     #decision_variables[f"probability_test_work_{period_number}"] = ("real", 0.0, 1.0)
     #decision_variables[f"probability_test_school_{period_number}"] = ("real", 0.0, 1.0)
-decision_variables["change_day_1"] = ("integer", earliest_change_day, latest_change_day)
-decision_variables["change_day_2"] = ("integer", earliest_change_day, latest_change_day)
+latest_first_change_day = latest_change_day - minimum_period_days        # 42
+decision_variables["change_day_1"] = ("integer", earliest_change_day, latest_first_change_day)
+decision_variables["change_day_2_share"] = ("real", 0.0, 1.0)            # u
 variable_names = list(decision_variables)
+variable_names = list(decision_variables)
+
 
 
 
@@ -107,10 +110,16 @@ def test_values(tests_hourly):
     return {"tests_max_daily": float(tests_daily.max()), "tests_total": float(tests_daily.sum()),
             "tests_positive_total": float(positive_daily.sum()), "test_capacity_ratio": float(max(ratios))}
  
+def change_day_2_of(change_day_1, share):
+    number_of_options = latest_change_day - change_day_1 - minimum_period_days + 1
+    return change_day_1 + minimum_period_days + min(int(share * number_of_options), number_of_options - 1)
+
+
 def decode_strategy(strategy):
-    """pymoo strategy converting into abm strategy"""
-    change_days = [int(strategy["change_day_1"]), int(strategy["change_day_2"])]
-    periods = [{intervention: to_python_value(strategy[f"{intervention}_{period_number}"]) for intervention in interventions} for period_number in (1, 2)]
+    change_day_1 = int(strategy["change_day_1"])
+    change_days = [change_day_1, change_day_2_of(change_day_1, strategy["change_day_2_share"])]
+    periods = [{intervention: to_python_value(strategy[f"{intervention}_{period_number}"]) for intervention in interventions}
+               for period_number in (1, 2)]
     return change_days, periods
  
  
@@ -137,6 +146,8 @@ def simulate_strategy(strategy, seed_index, number_to_save, path_output_folder):
                                                change_days=change_days, periods=periods)
     with open(os.path.join(path_output_folder, f"{number_to_save}_strategy.json"), "w") as file:
         json.dump({"seed_index": int(seed_index), **{k: to_python_value(v) for k, v in strategy.items()}}, file)
+        json.dump({"seed_index": int(seed_index), "change_day_2": change_days[1],
+                   **{k: to_python_value(v) for k, v in strategy.items()}}, file)
     return objectives_of_run(path_output_folder, number_to_save, death_probability_per_age_group(seed_index))
  
  
