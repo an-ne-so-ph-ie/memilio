@@ -145,7 +145,6 @@ def simulate_strategy(strategy, seed_index, number_to_save, path_output_folder):
                                                simulation_days=simulation_days,
                                                change_days=change_days, periods=periods)
     with open(os.path.join(path_output_folder, f"{number_to_save}_strategy.json"), "w") as file:
-        json.dump({"seed_index": int(seed_index), **{k: to_python_value(v) for k, v in strategy.items()}}, file)
         json.dump({"seed_index": int(seed_index), "change_day_2": change_days[1],
                    **{k: to_python_value(v) for k, v in strategy.items()}}, file)
     return objectives_of_run(path_output_folder, number_to_save, death_probability_per_age_group(seed_index))

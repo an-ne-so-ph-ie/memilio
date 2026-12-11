@@ -215,8 +215,6 @@ def save_population(algorithm):
     for strategy, rank in zip(population.get("X"), population.get("rank")):
         means = problem.candidate_means[strategy_key(strategy)]
         rows.append({**{name: tdgf.to_python_value(strategy[name]) for name in tdgf.variable_names},
-                     **means.to_dict(), "rank": int(rank)})
-        rows.append({**{name: tdgf.to_python_value(strategy[name]) for name in tdgf.variable_names},
                      "change_day_2": tdgf.decode_strategy(strategy)[0][1],
                      **means.to_dict(), "rank": int(rank)})
     pd.DataFrame(rows).to_csv(os.path.join(output_folder, f"population_generation_{generation}.csv"), index=False)
@@ -275,15 +273,12 @@ def build_algorithm(strategies, cached_means, generation, last_number_to_save):
     problem = AbmProblem(cached_means)
     problem.generation = generation                       # die eingelesene Population wird als diese Generation gezählt
     problem.number_to_save_counter = last_number_to_save  # keine Dateien überschreiben
-    repair = ChangeDayRepair()
     if strategies is None:
         sampling = MixedVariableSampling() # bei neustart
     else:
         sampling = Population.new(X=np.array(strategies, dtype=object))
     algorithm = MixedVariableGA(pop_size=population_size, sampling=sampling,
-                                survival=RankAndCrowding(), repair=repair,
-                                mating=MixedVariableMating(selection=TournamentSelection(func_comp=binary_tournament),
-                                                           repair=repair,
+                                survival=RankAndCrowding(),mating=MixedVariableMating(selection=TournamentSelection(func_comp=binary_tournament),
                                                            eliminate_duplicates=MixedVariableDuplicateElimination()),
                                 output=MultiObjectiveOutput(), advance_after_initial_infill=True)
     algorithm.tournament_type = "comp_by_dom_and_crowding"     # für binary_tournament
@@ -300,6 +295,7 @@ def write_run_settings(problem):
                     "particle_file": tdgf.abm_demonstrator_munich.particle_file,
                     "simulation_days": tdgf.simulation_days, "evaluation_end_day": tdgf.evaluation_end_day,
                     "earliest_change_day": tdgf.earliest_change_day, "latest_change_day": tdgf.latest_change_day,
+                    "change_day_2": "change_day_1 + 7 + floor(u * (43 - change_day_1)), u in [0, 1]",
                     "minimum_period_days": tdgf.minimum_period_days,
                     "contact_files": {location_type.name: list(entry) for location_type, entry
                                       in tdgf.abm_demonstrator_munich.contact_files.items()}}
